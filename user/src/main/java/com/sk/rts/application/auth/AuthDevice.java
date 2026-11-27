@@ -19,7 +19,5 @@ public class AuthDevice {
 
     private String deviceId;
 
-    private String deviceNo;
-
     private OffsetDateTime addTime;
 }

@@ -2,39 +2,29 @@ package com.sk.rts.application.repository;
 
 import com.sk.rts.application.entity.UserDevice;
 import com.sk.rts.application.jooq.Tables;
+import com.sk.rts.application.jooq.tables.TableUserDevice;
+import com.sk.rts.application.repository.base.BaseJooqRepository;
 import io.vertx.core.Future;
 import io.vertx.sqlclient.SqlConnection;
-import io.vertx.sqlclient.Tuple;
-import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jooq.DSLContext;
-import org.jooq.ResultQuery;
 import org.springframework.stereotype.Repository;
 
 @Slf4j
 @Repository
-@AllArgsConstructor
-public class UserDeviceRepository {
+public class UserDeviceRepository extends BaseJooqRepository<UserDevice, TableUserDevice> {
 
-    private final DSLContext dslContext;
+    public UserDeviceRepository(DSLContext dslContext) {
+        super(dslContext, Tables.USER_DEVICE);
+    }
 
     public Future<Long> insert(SqlConnection connection, UserDevice device) {
-        ResultQuery<?> query = dslContext.insertInto(
-                        Tables.USER_DEVICE,
-                        Tables.USER_DEVICE.USER_ID,
-                        Tables.USER_DEVICE.DEVICE_NO,
-                        Tables.USER_DEVICE.PLATFORM,
-                        Tables.USER_DEVICE.SERIAL_NO,
-                        Tables.USER_DEVICE.CREATE_TIME
-                )
-                .values(
-                        device.getUserId(),
-                        device.getDeviceNo(),
-                        device.getPlatform(),
-                        device.getDeviceId(),
-                        device.getCreateTime()
-                )
-                .returning(Tables.USER_DEVICE.ID);
-        return connection.preparedQuery(query.getSQL()).execute(Tuple.tuple(query.getBindValues())).map(rows -> rows.iterator().next().getLong(0));
+        return insert(connection, this.valuesBuilder()
+                .set(Tables.USER_DEVICE.USER_ID, device.getUserId())
+                .set(Tables.USER_DEVICE.PLATFORM, device.getPlatform())
+                .set(Tables.USER_DEVICE.DEVICE_ID, device.getDeviceId())
+                .set(Tables.USER_DEVICE.CREATE_TIME, device.getCreateTime())
+                .build()
+        );
     }
 }

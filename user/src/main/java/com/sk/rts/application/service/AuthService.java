@@ -85,12 +85,11 @@ public class AuthService {
                         d.ID, // 11
                         d.USER_ID, // 12
                         d.PLATFORM, // 13
-                        d.SERIAL_NO, // 14
-                        d.DEVICE_NO, // 15
-                        d.CREATE_TIME) // 16
+                        d.DEVICE_ID, // 14
+                        d.CREATE_TIME) // 15
                 .from(u)
                 .innerJoin(a).on(a.ID.eq(u.ID))
-                .leftJoin(d).on(d.USER_ID.eq(u.ID)).and(d.SERIAL_NO.eq(remoteDetails.getDeviceId()))
+                .leftJoin(d).on(d.USER_ID.eq(u.ID)).and(d.DEVICE_ID.eq(remoteDetails.getDeviceId()))
                 .where(a.USERNAME.eq(account)).or(a.PHONE.eq(account)).or(a.EMAIL.eq(account));
     }
 
@@ -199,7 +198,6 @@ public class AuthService {
         authDevice.setId(userDetails.getDevice().getId());
         authDevice.setPlatform(userDetails.getDevice().getPlatform());
         authDevice.setDeviceId(userDetails.getDevice().getDeviceId());
-        authDevice.setDeviceNo(userDetails.getDevice().getDeviceNo());
         authDevice.setAddTime(userDetails.getDevice().getCreateTime());
 
         AuthDetails authDetails = buildAuthDetails(authUser, authDevice, remoteDetails);
@@ -230,7 +228,6 @@ public class AuthService {
         device.setUserId(userDetails.getId());
         device.setPlatform(remoteDetails.getPlatform());
         device.setDeviceId(remoteDetails.getDeviceId());
-        device.setDeviceNo(RandomUtil.randomNumbers(8));
         device.setCreateTime(OffsetDateTime.now());
         return device;
     }
@@ -307,9 +304,8 @@ public class AuthService {
                         d.ID, // 11
                         d.USER_ID, // 12
                         d.PLATFORM, // 13
-                        d.SERIAL_NO, // 14
-                        d.DEVICE_NO, // 15
-                        d.CREATE_TIME) // 16
+                        d.DEVICE_ID, // 14
+                        d.CREATE_TIME) // 15
                 .from(u)
                 .innerJoin(a).on(a.ID.eq(u.ID))
                 .innerJoin(d).on(d.ID.eq(deviceId)).and(d.USER_ID.eq(u.ID))

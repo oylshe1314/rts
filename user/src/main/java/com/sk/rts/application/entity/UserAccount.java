@@ -1,6 +1,8 @@
 package com.sk.rts.application.entity;
 
 import com.sk.rts.application.entity.base.BaseEntity;
+import com.sk.rts.application.jooq.Tables;
+import com.sk.rts.application.repository.base.Fields;
 import io.vertx.sqlclient.Row;
 import lombok.Getter;
 import lombok.Setter;
@@ -28,6 +30,16 @@ public class UserAccount extends BaseEntity {
      * 密码
      */
     private String password;
+
+    public static Fields fields() {
+        return Fields.builder(Tables.USER_ACCOUNT)
+                .add(Tables.USER_ACCOUNT.ID)
+                .add(Tables.USER_ACCOUNT.USERNAME)
+                .add(Tables.USER_ACCOUNT.EMAIL)
+                .add(Tables.USER_ACCOUNT.PHONE)
+                .add(Tables.USER_ACCOUNT.PASSWORD)
+                .build();
+    }
 
     public static UserAccount fromRow(Row row) {
         return fromRow(row, 0);

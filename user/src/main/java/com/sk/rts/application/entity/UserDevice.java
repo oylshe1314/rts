@@ -1,6 +1,8 @@
 package com.sk.rts.application.entity;
 
 import com.sk.rts.application.entity.base.BaseEntity;
+import com.sk.rts.application.jooq.Tables;
+import com.sk.rts.application.repository.base.Fields;
 import io.vertx.sqlclient.Row;
 import lombok.Getter;
 import lombok.Setter;
@@ -27,14 +29,19 @@ public class UserDevice extends BaseEntity {
     private String deviceId;
 
     /**
-     * 设备编号
-     */
-    private String deviceNo;
-
-    /**
      * 创建时间
      */
     private OffsetDateTime createTime;
+
+    public static Fields fields() {
+        return Fields.builder(Tables.USER_DEVICE)
+                .add(Tables.USER_DEVICE.ID)
+                .add(Tables.USER_DEVICE.USER_ID)
+                .add(Tables.USER_DEVICE.PLATFORM)
+                .add(Tables.USER_DEVICE.DEVICE_ID)
+                .add(Tables.USER_DEVICE.CREATE_TIME)
+                .build();
+    }
 
     public static UserDevice fromRow(Row row) {
         return fromRow(row, 0);
@@ -46,8 +53,7 @@ public class UserDevice extends BaseEntity {
         device.setUserId(row.getLong(indexOffset + 1));
         device.setPlatform(row.getString(indexOffset + 2));
         device.setDeviceId(row.getString(indexOffset + 3));
-        device.setDeviceNo(row.getString(indexOffset + 4));
-        device.setCreateTime(row.getOffsetDateTime(indexOffset + 5));
+        device.setCreateTime(row.getOffsetDateTime(indexOffset + 4));
         return device;
     }
 }
