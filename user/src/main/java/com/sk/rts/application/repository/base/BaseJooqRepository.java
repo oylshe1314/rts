@@ -24,7 +24,7 @@ public abstract class BaseJooqRepository<E, T extends Table<Record>> {
     }
 
     public Future<E> queryOne(SqlConnection connection, Fields fields, Function<Row, E> reader, Condition... conditions) {
-        Select<?> query = dslContext.select(fields.getList()).from(table).where(conditions);
+        Select<?> query = dslContext.select(fields.getList()).from(table);
         if (conditions.length == 0) {
             String sql = query.getSQL();
             log.debug("SQL: {}", sql);
@@ -53,7 +53,7 @@ public abstract class BaseJooqRepository<E, T extends Table<Record>> {
     }
 
     public Future<List<E>> queryAll(SqlConnection connection, Fields fields, Function<Row, E> reader, Condition... conditions) {
-        Select<?> query = dslContext.select(fields.getList()).from(table).where(conditions);
+        Select<?> query = dslContext.select(fields.getList()).from(table);
         if (conditions.length == 0) {
             String sql = query.getSQL();
             log.debug("SQL: {}", sql);
@@ -70,7 +70,7 @@ public abstract class BaseJooqRepository<E, T extends Table<Record>> {
     }
 
     public Future<Long> insert(SqlConnection connection, Values values) {
-        Insert<?> query = dslContext.insertInto(table).set(values.getMap());
+        Insert<?> query = dslContext.insertInto(table, values.getFields()).values(values.getMap());
 
         String sql = query.getSQL();
         List<Object> arg = query.getBindValues();
@@ -80,13 +80,13 @@ public abstract class BaseJooqRepository<E, T extends Table<Record>> {
     }
 
     public Future<Long> insert(SqlConnection connection, Collection<Values> valuesCollection) {
-        if (valuesCollection.size() == 0) {
+        if (valuesCollection.isEmpty()) {
             throw new IllegalArgumentException("The values can not be empty");
         }
 
         Insert<?> query = dslContext.insertInto(table, valuesCollection.iterator().next().getFields());
         for (Values values : valuesCollection) {
-            query = ((InsertSetStep) query).values(values.getValues());
+            query = ((InsertSetStep<?>) query).values(values.getValues());
         }
 
         String sql = query.getSQL();

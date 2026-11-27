@@ -26,7 +26,7 @@ public class Fields {
 
     public static class Builder {
         private final Table<?> table;
-        private List<TableField<Record, ?>> list;
+        private final List<TableField<Record, ?>> list;
 
         public Builder(Table<?> table) {
             this.table = table;
